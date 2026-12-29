@@ -1,0 +1,35 @@
+// wg, WireGuard's configuration tool, for LineageOS for PCs. The network manager (packages/apps/PcNetwork)
+// runs it as root from pc-netctl.sh to set up the kernel's WireGuard interface (drivers/net/wireguard) and to
+// read its peers' status. Built like the WireGuard Android app builds it (tunnel/tools/CMakeLists.txt of
+// wireguard-android): every src/*.c file, gnu11, the uapi header of this tree first.
+package {
+    default_applicable_licenses: ["external_wireguard-tools_license"],
+}
+
+license {
+    name: "external_wireguard-tools_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-GPL-2.0-only",
+        "SPDX-license-identifier-MIT",
+    ],
+    license_text: ["COPYING"],
+}
+
+cc_binary {
+    name: "wg",
+    system_ext_specific: true,
+    srcs: ["src/*.c"],
+    // linux/wireguard.h of this tree before bionic's copy, as upstream's Makefile does with -isystem.
+    local_include_dirs: [
+        "src/uapi/linux",
+        "src",
+    ],
+    c_std: "gnu11",
+    cflags: [
+        "-Wall",
+        "-D_GNU_SOURCE",
+        // Only used for userspace WireGuard implementations (their control sockets); there are none here.
+        "-DRUNSTATEDIR=\"/data/misc/pcnet\"",
+    ],
+}
