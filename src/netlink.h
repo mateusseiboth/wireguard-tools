@@ -6,6 +6,11 @@
 
 /* This is a minimized version of libmnl meant to be #include'd */
 
+/* Android builds with -Werror and clang's -Wgnu-pointer-arith; libmnl relies on void pointer arithmetic. */
+#ifdef __clang__
+#pragma clang diagnostic ignored "-Wgnu-pointer-arith"
+#endif
+
 #include <unistd.h>
 #include <stdio.h>
 #include <string.h>
